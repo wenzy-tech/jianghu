@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>江湖梦华录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e8e8e8;
+        }
+        
+        .game-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        /* 标题画面 */
+        .title-screen {
+            text-align: center;
+            padding-top: 15vh;
+        }
+        
+        .title-screen h1 {
+            font-size: 3em;
+            color: #c9a961;
+            text-shadow: 0 0 20px rgba(201, 169, 97, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .title-screen .subtitle {
+            font-size: 1.2em;
+            color: #888;
+            margin-bottom: 50px;
+        }
+        
+        .menu-btn {
+            display: block;
+            width: 200px;
+            margin: 15px auto;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #c9a961, #a88c4a);
+            border: none;
+            border-radius: 8px;
+            color: #1a1a2e;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .menu-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(201, 169, 97, 0.4);
+        }
+        
+        /* 游戏画面 */
+        .game-screen {
+            display: none;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        .scene-title {
+            font-size: 1.5em;
+            color: #c9a961;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(201, 169, 97, 0.3);
+        }
+        
+        .scene-desc {
+            line-height: 1.8;
+            font-size: 1.05em;
+            margin-bottom: 25px;
+            color: #d8d8d8;
+        }
+        
+        .dialogue-box {
+            background: rgba(201, 169, 97, 0.1);
+            border-left: 3px solid #c9a961;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .dialogue-name {
+            color: #c9a961;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .dialogue-text {
+            color: #b8b8b8;
+            font-style: italic;
+        }
+        
+        /* 状态面板 */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-label {
+            color: #888;
+        }
+        
+        .status-value {
+            color: #c9a961;
+            font-weight: bold;
+        }
+        
+        /* 选项按钮 */
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .choice-btn {
+            background: rgba(201, 169, 97, 0.15);
+            border: 1px solid rgba(201, 169, 97, 0.3);
+            color: #d8d8d8;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 1em;
+        }
+        
+        .choice-btn:hover {
+            background: rgba(201, 169, 97, 0.3);
+            border-color: #c9a961;
+            transform: translateX(10px);
+        }
+        
+        /* 物品/属性展示 */
+        .item-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .item-box h4 {
+            color: #c9a961;
+            margin-bottom: 10px;
+        }
+        
+        .item-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+        }
+        
+        .item {
+            background: rgba(201, 169, 97, 0.1);
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        /* 战斗界面 */
+        .battle-ui {
+            display: none;
+            background: rgba(80, 20, 20, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 1px solid rgba(201, 169, 97, 0.3);
+        }
+        
+        .enemy-status {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .enemy-name {
+            font-size: 1.3em;
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+        
+        .enemy-hp-bar {
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .enemy-hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+            transition: width 0.3s;
+        }
+        
+        .player-status {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+        
+        .battle-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .battle-btn {
+            padding: 15px;
+            background: rgba(201, 169, 97, 0.2);
+            border: 1px solid #c9a961;
+            border-radius: 8px;
+            color: #d8d8d8;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .battle-btn:hover {
+            background: rgba(201, 169, 97, 0.4);
+        }
+        
+        .battle-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .battle-log {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 8px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 0.9em;
+        }
+        
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .log-player {
+            color: #3498db;
+        }
+        
+        .log-enemy {
+            color: #e74c3c;
+        }
+        
+        .log-system {
+            color: #888;
+        }
+        
+        /* 动画 */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 隐藏/显示 */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- 标题画面 -->
+        <div id="title-screen" class="title-screen">
+            <h1>江湖梦华录</h1>
+            <p class="subtitle">武侠文字冒险</p>
+            <button class="menu-btn" onclick="startNewGame()">新的江湖</button>
+            <button class="menu-btn" onclick="loadGame()">继续征程</button>
+            <button class="menu-btn" onclick="showDescription()">江湖简介</button>
+        </div>
+        
+        <!-- 游戏画面 -->
+        <div id="game-screen" class="game-screen">
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <div class="status-item">
+                    <span class="status-label">境界:</span>
+                    <span class="status-value" id="player-realm">初出茅庐</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">生命:</span>
+                    <span class="status-value" id="player-hp">100/100</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">内力:</span>
+                    <span class="status-value" id="player-mp">0/0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">银两:</span>
+                    <span class="status-value" id="player-silver">0</span>
+                </div>
+            </div>
+            
+            <!-- 场景内容 -->
+            <div id="scene-content">
+                <h2 class="scene-title" id="scene-title">序章·江南初晓</h2>
+                <div class="scene-desc" id="scene-desc"></div>
+                <div class="dialogue-box hidden" id="dialogue-box">
+                    <div class="dialogue-name" id="dialogue-name"></div>
+                    <div class="dialogue-text" id="dialogue-text"></div>
+                </div>
+                <div class="choices" id="choices"></div>
+            </div>
+        </div>
+        
+        <!-- 战斗界面 -->
+        <div id="battle-ui" class="battle-ui">
+            <div class="enemy-status">
+                <div class="enemy-name" id="enemy-name">野狼</div>
+                <div id="enemy-hp-text">HP: 60/60</div>
+                <div class="enemy-hp-bar">
+                    <div class="enemy-hp-fill" id="enemy-hp-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="player-status">
+                <div class="status-item">
+                    <span class="status-label">HP:</span>
+                    <span class="status-value" id="battle-player-hp">100/100</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">MP:</span>
+                    <span class="status-value" id="battle-player-mp">0/0</span>
+                </div>
+            </div>
+            <div class="battle-actions" id="battle-actions">
+                <button class="battle-btn" onclick="battleAction('attack')">攻击</button>
+                <button class="battle-btn" onclick="battleAction('defend')">防御</button>
+                <button class="battle-btn" onclick="battleAction('skill')">武功</button>
+                <button class="battle-btn" onclick="battleAction('item')">道具</button>
+                <button class="battle-btn" onclick="battleAction('run')">逃跑</button>
+                <button class="battle-btn" onclick="showPlayerStatus()">状态</button>
+            </div>
+            <div class="battle-log" id="battle-log"></div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 游戏数据 ==========
+        const GameData = {
+            // 玩家初始状态
+            player: {
+                name: "江湖新人",
+                realm: "初出茅庐",
+                level: 1,
+                hp: 100,
+                maxHp: 100,
+                mp: 0,
+                maxMp: 0,
+                attack: 10,
+                defense: 5,
+                silver: 30,
+                experience: 0,
+                // 背包
+                items: [],
+                // 武学
+                skills: [],
+                // 已触发的事件（用于奇遇判定）
+                flags: {}
+            },
+            
+            // 武学库
+            skills: {
+                "基础拳法": { damage: 12, mpCost: 0, type: "拳掌", desc: "朴实无华的基础拳法" },
+                "玄天功": { damage: 20, mpCost: 10, type: "内功", desc: "玄天功残篇，MP上限+30" },
+                "罗汉拳": { damage: 18, mpCost: 5, type: "拳掌", desc: "少林入门拳法，攻击附带震退" }
+            },
+            
+            // 装备库
+            items: {
+                "新手短剑": { type: "weapon", attack: 8, desc: "王铁匠赠送的新手武器" },
+                "精钢匕首": { type: "weapon", attack: 12, critRate: 0.05, desc: "王家祖传匕首，连击率+5%" },
+                "山贼朴刀": { type: "weapon", attack: 10, desc: "从山贼手中夺得的朴刀" },
+                "棉布护腕": { type: "armor", defense: 2, desc: "基础防护装备" },
+                "皮甲": { type: "armor", defense: 5, hp: 20, desc: "初级护甲" },
+                "铁骨戒": { type: "accessory", attack: 5, defense: 3, desc: "隐蔽的小物件" }
+            }
+        };
+        
+        // ========== 游戏状态 ==========
+        let currentScene = null;
+        let inBattle = false;
+        let currentEnemy = null;
+        let playerDefending = false;
+        
+        // ========== 核心函数 ==========
+        
+        // 开始新游戏
+        function startNewGame() {
+            // 重置玩家数据
+            GameData.player = {
+                name: "江湖新人",
+                realm: "初出茅庐",
+                level: 1,
+                hp: 100,
+                maxHp: 100,
+                mp: 0,
+                maxMp: 0,
+                attack: 10,
+                defense: 5,
+                silver: 30,
+                experience: 0,
+                items: [],
+                skills: [],
+                flags: {}
+            };
+            
+            document.getElementById('title-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            
+            // 进入序章
+            showScene("序章_开场");
+        }
+        
+        // 显示场景
+        function showScene(sceneId) {
+            const scene = Scenes[sceneId];
+            if (!scene) {
+                console.error("场景不存在:", sceneId);
+                return;
+            }
+            
+            currentScene = scene;
+            
+            // 更新状态栏
+            updateStatusBar();
+            
+            // 显示场景内容
+            document.getElementById('scene-title').textContent = scene.title || "序章";
+            document.getElementById('scene-desc').innerHTML = scene.description || "";
+            
+            // 处理对话
+            if (scene.dialogue) {
+                document.getElementById('dialogue-box').classList.remove('hidden');
+                document.getElementById('dialogue-name').textContent = scene.dialogue.name;
+                document.getElementById('dialogue-text').textContent = scene.dialogue.text;
+            } else {
+                document.getElementById('dialogue-box').classList.add('hidden');
+            }
+            
+            // 显示选项
+            const choicesDiv = document.getElementById('choices');
+            choicesDiv.innerHTML = "";
+            
+            if (scene.choices) {
+                scene.choices.forEach((choice, index) => {
+                    // 检查条件
+                    if (choice.condition && !checkCondition(choice.condition)) {
+                        return;
+                    }
+                    
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn fade-in';
+                    btn.textContent = choice.text;
+                    btn.style.animationDelay = `${index * 0.1}s`;
+                    btn.onclick = () => handleChoice(choice);
+                    choicesDiv.appendChild(btn);
+                });
+            }
+            
+            // 添加淡入效果
+            document.getElementById('scene-content').classList.add('fade-in');
+            setTimeout(() => {
+                document.getElementById('scene-content').classList.remove('fade-in');
+            }, 500);
+        }
+        
+        // 处理选项
+        function handleChoice(choice) {
+            // 设置标记
+            if (choice.setFlag) {
+                GameData.player.flags[choice.setFlag] = true;
+            }
+            
+            // 获得物品
+            if (choice.gainItem) {
+                gainItem(choice.gainItem);
+            }
+            
+            // 获得武学
+            if (choice.gainSkill) {
+                gainSkill(choice.gainSkill);
+            }
+            
+            // 失去物品
+            if (choice.loseItem) {
+                loseItem(choice.loseItem);
+            }
+            
+            // 增加银两
+            if (choice.gainSilver) {
+                GameData.player.silver += choice.gainSilver;
+            }
+            
+            // 增加经验
+            if (choice.gainExp) {
+                GameData.player.experience += choice.gainExp;
+            }
+            
+            // 触发战斗
+            if (choice.battle) {
+                startBattle(choice.battle);
+                return;
+            }
+            
+            // 更新状态栏
+            updateStatusBar();
+            
+            // 延迟显示下一个场景（如果有对话）
+            if (choice.nextScene) {
+                setTimeout(() => {
+                    showScene(choice.nextScene);
+                }, choice.delay || 0);
+            }
+            
+            // 直接跳转
+            if (choice.jump) {
+                showScene(choice.jump);
+            }
+        }
+        
+        // 检查条件
+        function checkCondition(condition) {
+            if (condition.hasItem && !GameData.player.items.includes(condition.hasItem)) {
+                return false;
+            }
+            if (condition.hasFlag && !GameData.player.flags[condition.hasFlag]) {
+                return false;
+            }
+            return true;
+        }
+        
+        // 获得物品
+        function gainItem(itemName) {
+            if (!GameData.player.items.includes(itemName)) {
+                GameData.player.items.push(itemName);
+                showNotification(`获得物品: ${itemName}`);
+                
+                // 应用装备效果
+                const item = GameData.items[itemName];
+                if (item) {
+                    if (item.attack) GameData.player.attack += item.attack;
+                    if (item.defense) GameData.player.defense += item.defense;
+                    if (item.hp) GameData.player.maxHp += item.hp;
+                    if (item.mp) GameData.player.maxMp += item.mp;
+                }
+            }
+        }
+        
+        // 失去物品
+        function loseItem(itemName) {
+            const index = GameData.player.items.indexOf(itemName);
+            if (index > -1) {
+                GameData.player.items.splice(index, 1);
+                // 移除装备效果
+                const item = GameData.items[itemName];
+                if (item) {
+                    if (item.attack) GameData.player.attack -= item.attack;
+                    if (item.defense) GameData.player.defense -= item.defense;
+                    if (item.hp) GameData.player.maxHp -= item.hp;
+                    if (item.mp) GameData.player.maxMp -= item.mp;
+                }
+            }
+        }
+        
+        // 获得武学
+        function gainSkill(skillName) {
+            if (!GameData.player.skills.includes(skillName)) {
+                GameData.player.skills.push(skillName);
+                showNotification(`领悟武学: ${skillName}`);
+                
+                // 玄天功额外效果
+                if (skillName === "玄天功") {
+                    GameData.player.maxMp += 30;
+                    GameData.player.mp = GameData.player.maxMp;
+                    showNotification("内力上限 +30！");
+                }
+            }
+        }
+        
+        // 显示通知
+        function showNotification(text) {
+            // 简单实现，实际可用更复杂的效果
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(201, 169, 97, 0.9);
+                color: #1a1a2e;
+                padding: 10px 20px;
+                border-radius: 5px;
+                font-weight: bold;
+                z-index: 1000;
+                animation: fadeIn 0.3s ease-out;
+            `;
+            notification.textContent = text;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+        
+        // 更新状态栏
+        function updateStatusBar() {
+            document.getElementById('player-realm').textContent = GameData.player.realm;
+            document.getElementById('player-hp').textContent = `${GameData.player.hp}/${GameData.player.maxHp}`;
+            document.getElementById('player-mp').textContent = `${GameData.player.mp}/${GameData.player.maxMp}`;
+            document.getElementById('player-silver').textContent = GameData.player.silver;
+        }
+        
+        // ========== 战斗系统 ==========
+        
+        function startBattle(enemyData) {
+            inBattle = true;
+            currentEnemy = {
+                name: enemyData.name,
+                hp: enemyData.hp,
+                maxHp: enemyData.hp,
+                attack: enemyData.attack,
+                realm: enemyData.realm || "初出茅庐"
+            };
+            
+            playerDefending = false;
+            
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('battle-ui').style.display = 'block';
+            
+            // 更新战斗UI
+            document.getElementById('enemy-name').textContent = currentEnemy.name;
+            document.getElementById('enemy-hp-text').textContent = `HP: ${currentEnemy.hp}/${currentEnemy.maxHp}`;
+            document.getElementById('enemy-hp-fill').style.width = '100%';
+            document.getElementById('battle-player-hp').textContent = `${GameData.player.hp}/${GameData.player.maxHp}`;
+            document.getElementById('battle-player-mp').textContent = `${GameData.player.mp}/${GameData.player.maxMp}`;
+            
+            // 清空战斗日志
+            document.getElementById('battle-log').innerHTML = '';
+            addBattleLog(`${currentEnemy.name}出现了！`, 'system');
+            
+            // 敌人先攻
+            setTimeout(() => {
+                enemyAttack();
+            }, 1000);
+        }
+        
+        function battleAction(action) {
+            if (!inBattle) return;
+            
+            playerDefending = false;
+            
+            switch(action) {
+                case 'attack':
+                    const damage = calculateDamage(GameData.player.attack, currentEnemy.defense || 5);
+                    currentEnemy.hp -= damage;
+                    addBattleLog(`你发动攻击，造成 ${damage} 点伤害！`, 'player');
+                    break;
+                    
+                case 'defend':
+                    playerDefending = true;
+                    addBattleLog('你摆出防御姿态！', 'player');
+                    break;
+                    
+                case 'skill':
+                    // 检查是否有可用的武功
+                    if (GameData.player.skills.length === 0) {
+                        addBattleLog('你还未学会任何武功！', 'system');
+                        return;
+                    }
+                    // 使用第一个武功
+                    const skill = GameData.skills[GameData.player.skills[0]];
+                    if (GameData.player.mp >= skill.mpCost) {
+                        GameData.player.mp -= skill.mpCost;
+                        const skillDamage = calculateDamage(skill.damage, (currentEnemy.defense || 5) * 0.8);
+                        currentEnemy.hp -= skillDamage;
+                        addBattleLog(`你施展${GameData.player.skills[0]}，造成 ${skillDamage} 点伤害！`, 'player');
+                    } else {
+                        addBattleLog('内力不足！', 'system');
+                        return;
+                    }
+                    break;
+                    
+                case 'item':
+                    // 使用道具（回春散）
+                    if (GameData.player.items.includes('回春散')) {
+                        loseItem('回春散');
+                        const healAmount = Math.min(50, GameData.player.maxHp - GameData.player.hp);
+                        GameData.player.hp += healAmount;
+                        addBattleLog(`使用回春散，恢复 ${healAmount} 点生命！`, 'player');
+                    } else {
+                        addBattleLog('没有可用道具！', 'system');
+                        return;
+                    }
+                    break;
+                    
+                case 'run':
+                    const runChance = 0.5;
+                    if (Math.random() < runChance) {
+                        addBattleLog('你成功逃脱了！', 'system');
+                        endBattle(false);
+                        return;
+                    } else {
+                        addBattleLog('逃跑失败！', 'system');
+                    }
+                    break;
+            }
+            
+            // 检查敌人是否死亡
+            if (currentEnemy.hp <= 0) {
+                addBattleLog(`${currentEnemy.name}被击败了！`, 'system');
+                endBattle(true);
+                return;
+            }
+            
+            // 更新UI
+            updateBattleUI();
+            
+            // 敌人回合
+            setTimeout(() => {
+                enemyAttack();
+            }, 1000);
+        }
+        
+        function calculateDamage(attack, defense) {
+            const baseDamage = attack - defense * 0.5;
+            const variance = Math.random() * 0.4 + 0.8; // 80% - 120%
+            return Math.max(1, Math.floor(baseDamage * variance));
+        }
+        
+        function enemyAttack() {
+            if (!inBattle) return;
+            
+            let damage = currentEnemy.attack;
+            
+            // 如果玩家防御，伤害减半
+            if (playerDefending) {
+                damage = Math.floor(damage * 0.5);
+                addBattleLog(`${currentEnemy.name}的攻击被你格挡了一部分！`, 'system');
+            }
+            
+            GameData.player.hp -= damage;
+            addBattleLog(`${currentEnemy.name}攻击你，造成 ${damage} 点伤害！`, 'enemy');
+            
+            // 检查玩家是否死亡
+            if (GameData.player.hp <= 0) {
+                GameData.player.hp = 0;
+                addBattleLog('你倒下了……', 'system');
+                endBattle(false);
+                return;
+            }
+            
+            updateBattleUI();
+        }
+        
+        function updateBattleUI() {
+            document.getElementById('enemy-hp-text').textContent = `HP: ${Math.max(0, currentEnemy.hp)}/${currentEnemy.maxHp}`;
+            document.getElementById('enemy-hp-fill').style.width = `${Math.max(0, (currentEnemy.hp / currentEnemy.maxHp) * 100)}%`;
+            document.getElementById('battle-player-hp').textContent = `${Math.max(0, GameData.player.hp)}/${GameData.player.maxHp}`;
+            document.getElementById('battle-player-mp').textContent = `${GameData.player.mp}/${GameData.player.maxMp}`;
+        }
+        
+        function addBattleLog(text, type) {
+            const log = document.getElementById('battle-log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = text;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        function endBattle(victory) {
+            inBattle = false;
+            document.getElementById('battle-ui').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            
+            if (victory) {
+                // 战斗胜利奖励
+                if (currentScene && currentScene.victoryReward) {
+                    currentScene.victoryReward();
+                }
+                showNotification('战斗胜利！');
+            } else {
+                // 逃跑或失败
+                if (GameData.player.hp <= 0) {
+                    GameData.player.hp = 1; // 保命
+                    showNotification('你濒死了，但保住了性命……');
+                }
+            }
+            
+            updateStatusBar();
+            
+            // 延迟进入下一个场景
+            if (currentScene && currentScene.nextScene) {
+                setTimeout(() => {
+                    showScene(currentScene.nextScene);
+                }, 1500);
+            }
+            
+            currentEnemy = null;
+        }
+        
+        function showPlayerStatus() {
+            alert(`境界: ${GameData.player.realm}
+生命: ${GameData.player.hp}/${GameData.player.maxHp}
+内力: ${GameData.player.mp}/${GameData.player.maxMp}
+攻击: ${GameData.player.attack}
+防御: ${GameData.player.defense}
+银两: ${GameData.player.silver
+
+武学: ${GameData.player.skills.length > 0 ? GameData.player.skills.join(', ') : '无'}
+物品: ${GameData.player.items.length > 0 ? GameData.player.items.join(', ') : '无'}`);
+        }
+        
+        // ========== 存档/读档 ==========
+        
+        function saveGame() {
+            localStorage.setItem('jianghu_save', JSON.stringify(GameData.player));
+            showNotification('游戏已保存！');
+        }
+        
+        function loadGame() {
+            const saved = localStorage.getItem('jianghu_save');
+            if (saved) {
+                GameData.player = JSON.parse(saved);
+                document.getElementById('title-screen').style.display = 'none';
+                document.getElementById('game-screen').style.display = 'block';
+                showNotification('游戏已读取！');
+                // 从序章继续
+                showScene("序章_开场");
+            } else {
+                showNotification('没有找到存档！');
+            }
+        }
+        
+        // ========== 场景定义 ==========
+        
+        const Scenes = {
+            // ========== 序章 ==========
+            "序章_开场": {
+                title: "序章·江南初晓",
+                description: `
+江南水乡，晨雾缭绕。
+
+青石镇的青石板路还泛着昨夜雨水的光泽。镇子不大，却五脏俱全——茶馆、铁匠铺、药铺、酒楼依次排开。远处传来货郎的叫卖声，孩童在巷口追逐嬉戏。
+
+你站在自家小院中，望着父亲紧闭的房门。
+
+昨夜父亲突然离去，只留下桌上的一盏冷茶和一块玉佩。
+                `,
+                choices: [
+                    { text: "▶ 仔细搜查父亲的房间", jump: "序章_父亲房间" },
+                    { text: "▶ 去镇子上打听消息", jump: "序章_镇子街道" },
+                    { text: "▶ 先在院子里练练拳脚", jump: "序章_战斗教程" }
+                ]
+            },
+            
+            "序章_父亲房间": {
+                title: "父亲的房间",
+                description: `
+房间不大，陈设简朴。墙角挂着一柄长剑，剑身布满尘埃，显然许久未用。桌上放着一封未拆的信和一块玉佩——你认得这玉佩，是父亲从不离身的贴身之物。
+
+泛黄的月光透过窗棂，洒在这张熟悉的桌面上。
+                `,
+                choices: [
+                    { text: "▶ 查看玉佩", jump: "序章_获得玉佩", setFlag: "has_yupei" },
+                    { text: "▶ 阅读父亲留下的家书", jump: "序章_家书" },
+                    { text: "▶ 翻看父亲的旧衣", jump: "序章_获得拳谱" },
+                    { text: "▶ 拿起墙角的长剑", jump: "序章_获得长剑" }
+                ]
+            },
+            
+            "序章_获得玉佩": {
+                title: "父亲的玉佩",
+                description: `
+你拿起那块玉佩，握在掌心。温润的白玉在指尖传来微微的暖意，上面刻着一个古朴的"义"字。
+
+这是父亲最珍视的东西，从不离身。如今父亲将它留下，意味着什么？
+                `,
+                choices: [
+                    { text: "▶ 继续搜查房间", jump: "序章_父亲房间" },
+                    { text: "▶ 离开去镇子上看看", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_家书": {
+                title: "父亲的家书",
+                description: `
+你拆开信封，熟悉的字迹映入眼帘——
+
+<pre style="font-style: italic; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 8px; line-height: 1.8;">
+吾儿：
+
+当你看到这封信时，为父已不在青石镇。
+江湖险恶，有些事为父不得不去做。
+
+这块玉佩你收好，见到它，或许有人会帮你。
+青石镇东边的王铁匠，你小时候见过，是为父的故交。
+遇到困难可去寻他。
+
+若有一日你踏入江湖，见到六大派的人，
+不必急着拜入门下，先看清楚人心。
+
+为父勿念。
+
+——父 字
+</pre>
+                `,
+                setFlag: "read_letter",
+                choices: [
+                    { text: "▶ 把家书收好，继续搜查", jump: "序章_父亲房间" },
+                    { text: "▶ 去寻找王铁匠", jump: "序章_王铁匠家" }
+                ]
+            },
+            
+            "序章_获得拳谱": {
+                title: "基础拳谱",
+                description: `
+你翻开那本泛黄的拳谱，封面写着"基础拳法"四个字。
+
+这是江湖中最基础的拳法，虽然朴实无华，却是一切入门的起点。
+
+父亲当年就是用这套拳法打下了根基。
+                `,
+                gainSkill: "基础拳法",
+                choices: [
+                    { text: "▶ 继续搜查房间", jump: "序章_父亲房间" },
+                    { text: "▶ 离开去镇子上看看", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_获得长剑": {
+                title: "父亲的长剑",
+                description: `
+你取下墙角的长剑，轻轻拔出剑鞘。
+
+剑身虽然蒙尘，却依然锋利。剑柄上缠着一条褪色的红绳，那是母亲生前亲手系上的。
+
+这柄剑跟随父亲闯荡江湖多年，如今静静地躺在你手中。
+                `,
+                gainItem: "长剑",
+                choices: [
+                    { text: "▶ 继续搜查房间", jump: "序章_父亲房间" },
+                    { text: "▶ 离开去镇子上看看", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_镇子街道": {
+                title: "青石镇街道",
+                description: `
+走出家门，沿着青石板路向镇中心走去。
+
+镇子不大，却热闹非凡：
+• 茶馆里坐着几位江湖人士，高谈阔论
+• 药铺门口排着长队，都是来抓药的村民
+• 铁匠铺传来叮叮当当的打铁声
+• 镇中心的老槐树下，几位老人正在下棋闲聊
+
+你该去哪里？
+                `,
+                choices: [
+                    { text: "▶ 去铁匠铺找王铁匠", jump: "序章_王铁匠家", condition: { hasFlag: "read_letter" } },
+                    { text: "▶ 去铁匠铺（不知道王铁匠是谁）", jump: "序章_王铁匠家" },
+                    { text: "▶ 去茶馆打听消息", jump: "序章_茶馆" },
+                    { text: "▶ 去老槐树下看看", jump: "序章_老槐树" },
+                    { text: "▶ 去镇外空地练武", jump: "序章_战斗教程" }
+                ]
+            },
+            
+            "序章_王铁匠家": {
+                title: "铁匠铺",
+                description: `
+铁匠铺的炉火烧得正旺，一个魁梧的中年汉子正在打铁。
+
+他的手臂上有一道陈年旧疤，目光锐利，但见到你时露出了一丝温和。
+
+他放下锤子，仔细打量着你："你是……老林的儿子？"
+                `,
+                dialogue: {
+                    name: "王铁匠",
+                    text: "你爹走之前托我给你留了样东西。我本以为他会亲自给你，没想到……罢了，既然你来了，就拿去吧。"
+                },
+                gainItem: "新手短剑",
+                gainSilver: 30,
+                setFlag: "met_wang",
+                choices: [
+                    { text: "▶ \"王叔，我父亲去了哪里？\"", jump: "序章_王铁匠对话1" },
+                    { text: "▶ \"谢谢王叔，我父亲有没有留下别的话？\"", jump: "序章_王铁匠对话2" },
+                    { text: "▶ \"王叔，这些年多谢您照顾。\"", jump: "序章_王铁匠对话3" }
+                ]
+            },
+            
+            "序章_王铁匠对话1": {
+                title: "王铁匠的话",
+                description: "王铁匠摇了摇头，叹了口气。",
+                dialogue: {
+                    name: "王铁匠",
+                    text: "你爹啊……他没告诉我。只说有事要处理，让我把这个交给你。其他的，一个字也没多说。"
+                },
+                choices: [
+                    { text: "▶ \"谢谢王叔，我去别处转转。\"", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_王铁匠对话2": {
+                title: "王铁匠的话",
+                description: "王铁匠沉默片刻。",
+                dialogue: {
+                    name: "王铁匠",
+                    text: "他只说，如果有一天你也想闯荡江湖，就去找六大派。但他说这话的时候，眉头紧锁，似乎不太放心。"
+                },
+                setFlag: "know_six_sects",
+                choices: [
+                    { text: "▶ \"谢谢王叔，我去别处转转。\"", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_王铁匠对话3": {
+                title: "王铁匠的话",
+                description: "王铁匠露出一丝苦笑。",
+                dialogue: {
+                    name: "王铁匠",
+                    text: "客气什么。你爹当年帮我大忙，这点小事算什么。倒是你，一个人在这镇子里，要小心那些地痞流氓。"
+                },
+                choices: [
+                    { text: "▶ \"王叔，那些地痞是怎么回事？\"", jump: "序章_王铁匠支线" },
+                    { text: "▶ \"谢谢王叔，我去别处转转。\"", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_王铁匠支线": {
+                title: "王铁匠的困境",
+                description: "王铁匠叹了口气，压低声音。",
+                dialogue: {
+                    name: "王铁匠",
+                    text: "不瞒你说，最近镇上来了几个地痞，收'保护费'。我这点家当，他们也要惦记。如果你帮我教训他们一顿，我把这把祖传的匕首给你。"
+                },
+                choices: [
+                    { text: "▶ \"好，我去教训他们！\" (接受任务)", jump: "序章_地痞战斗", setFlag: "accepted_wang_quest" },
+                    { text: "▶ \"让我想想。\" (暂不接受)", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_地痞战斗": {
+                title: "酒楼后巷",
+                description: `
+你来到酒楼后巷，远远看见三个地痞正在围着一个货郎。
+
+"保护费"二字还没说完，他们就动起了手。
+
+地痞们发现了你，其中一个歪着嘴喊道：
+"哟，又来了个多管闲事的！兄弟们，上！"
+                `,
+                battle: {
+                    name: "地痞×3",
+                    hp: 40,
+                    attack: 8,
+                    realm: "初出茅庐"
+                },
+                victoryReward: () => {
+                    GameData.player.silver += 50;
+                    GameData.player.experience += 100;
+                    gainItem("精钢匕首");
+                    GameData.player.flags["defeated_gaodi"] = true;
+                    showNotification("任务完成！获得精钢匕首！");
+                },
+                nextScene: "序章_王铁匠感谢"
+            },
+            
+            "序章_王铁匠感谢": {
+                title: "铁匠铺",
+                description: "你将精钢匕首拍在王铁匠面前，他眼中闪过一丝惊讶，随即哈哈大笑。",
+                dialogue: {
+                    name: "王铁匠",
+                    text: "好小子！有几分你爹当年的影子！这把匕首你拿着，是我王家祖传的，虽然不是什么神兵利器，但胜在轻便实用。"
+                },
+                choices: [
+                    { text: "▶ \"谢谢王叔！\"", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_茶馆": {
+                title: "茶馆",
+                description: `
+茶馆不大，几张方桌错落摆放。角落里坐着一位说书先生，正绘声绘色地讲着什么。
+
+几位江湖人士围坐一旁，时不时发出惊叹。
+                `,
+                dialogue: {
+                    name: "说书先生",
+                    text: "诸位可知，近日江湖上最热闹的事是什么？听说那把天芒刃又出世了！各大门派纷纷出动，就连魔教的人也掺和进来了……"
+                },
+                setFlag: "heard_tianmang",
+                choices: [
+                    { text: "▶ \"天芒刃是什么？\"", jump: "序章_天芒刃解释" },
+                    { text: "▶ 去老槐树下看看", jump: "序章_老槐树" },
+                    { text: "▶ 去镇外空地练武", jump: "序章_战斗教程" }
+                ]
+            },
+            
+            "序章_天芒刃解释": {
+                title: "天芒刃的传说",
+                description: "说书先生捋了捋胡须，压低声音。",
+                dialogue: {
+                    name: "说书先生",
+                    text: "这天芒刃啊，可是江湖上最神秘的神兵利器。传说谁得到它，就能号令天下。但这东西三十年才出世一次，每次出现都引发血雨腥风。"
+                },
+                choices: [
+                    { text: "▶ \"六大派也想要这东西？\"", jump: "序章_六大派介绍" },
+                    { text: "▶ \"谢谢先生，我再去别处转转。\"", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_六大派介绍": {
+                title: "六大派",
+                description: "说书先生点点头。",
+                dialogue: {
+                    name: "说书先生",
+                    text: "六大门派分别是：少林寺、武当派、丐帮、逍遥派、日月神教、明教。这次天芒刃出世，六大派都派出了弟子下山历练，为的就是这把神兵。"
+                },
+                setFlag: "know_six_sects",
+                choices: [
+                    { text: "▶ \"多谢先生指点。\"", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_老槐树": {
+                title: "老槐树下",
+                description: `
+镇中心的老槐树已有百年树龄，枝叶繁茂，遮天蔽日。
+
+几位老人正在树下对弈，棋盘上楚河汉界分明。
+
+你注意到其中一位老者——他佝偻着背，手指却异常稳定，每落一子都带着几分道家风范。
+                `,
+                dialogue: {
+                    name: "神秘老者",
+                    text: "（老者似乎沉浸在棋局中，并未抬头看你）"
+                },
+                setFlag: "met_old_man",
+                choices: [
+                    { text: "▶ 上前与老者攀谈", jump: "序章_老者对话" },
+                    { text: "▶ 仔细观察老槐树", jump: "序章_观察树洞", condition: { hasFlag: "met_old_man" } },
+                    { text: "▶ 离开去别处", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_老者对话": {
+                title: "与老者交谈",
+                description: "老者缓缓抬头，浑浊的眼睛中似有精光一闪而过。",
+                dialogue: {
+                    name: "神秘老者",
+                    text: "少年，你来这里做什么？……嗯，你身上有股熟悉的气息。罢了，江湖路远，老朽多言无益。这老槐树有些年头了，百年有余啊。"
+                },
+                choices: [
+                    { text: "▶ \"多谢老丈指点。\" 离开", jump: "序章_镇子街道" },
+                    { text: "▶ 仔细观察老槐树", jump: "序章_观察树洞" }
+                ]
+            },
+            
+            "序章_观察树洞": {
+                title: "发现树洞",
+                description: `
+临走时，你不经意间瞥向老槐树的树干——
+
+一个隐蔽的树洞若隐若现，洞口被苔藓覆盖，似有人为掩饰的痕迹。
+
+你伸手拨开苔藓，指尖触到冰凉的石片。
+但当你试图抽出时，一股无形的力量将你的手弹开。
+                `,
+                choices: [
+                    { text: "▶ 再试一次（触发战斗）", jump: "序章_守护者战斗" },
+                    { text: "▶ 放弃，离去", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_守护者战斗": {
+                title: "守护者之战",
+                description: `
+无形的力量将你震退几步，一个身影从树后闪出——
+
+正是那位下棋的老者！但此刻他的气质与方才判若两人，目光如电，身形如松。
+
+"你能找到这里，说明有些根骨。但想得此物，先过了我这关再说！"
+                `,
+                battle: {
+                    name: "神秘老者",
+                    hp: 120,
+                    attack: 18,
+                    realm: "略有小成"
+                },
+                victoryReward: () => {
+                    GameData.player.experience += 200;
+                    gainSkill("玄天功");
+                    GameData.player.flags["got_xuantian"] = true;
+                    showNotification("领悟上乘内功：玄天功！");
+                },
+                nextScene: "序章_玄天功获得"
+            },
+            
+            "序章_玄天功获得": {
+                title: "玄天功残篇",
+                description: "老者收起攻势，眼中露出赞许之色。",
+                dialogue: {
+                    name: "神秘老者",
+                    text: "罢了，你这小子有些根骨。这玄天功残篇，本是留给有缘人的。你既然能走到这一步，说明你爹没看错你。"
+                },
+                victoryReward: () => {
+                    // 额外奖励老者令牌
+                    gainItem("老者令牌");
+                },
+                choices: [
+                    { text: "▶ \"老丈认识我父亲？\"", jump: "序章_老者揭示" },
+                    { text: "▶ \"多谢老丈赐功。\"", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_老者揭示": {
+                title: "父亲的往事",
+                description: "老者望向远方，似在回忆什么。",
+                dialogue: {
+                    name: "神秘老者",
+                    text: "你爹当年也是在此处，与我下了三天的棋。然后便带着这门功法的一部分，入了江湖。你所得的，只是上卷。下卷的下落，他自会告诉你。去罢，江湖路远，好自为之。"
+                },
+                setFlag: "know_father_past",
+                choices: [
+                    { text: "▶ \"多谢老丈。\" 离开", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_战斗教程": {
+                title: "镇外空地",
+                description: `
+镇子东边有一片空地，是镇民们平日练武的地方。
+
+你来到空地上，正想练练拳脚，突然——
+
+一阵腥风袭来！
+
+一只野狼从林子里窜出，向你扑来！
+                `,
+                battle: {
+                    name: "野狼",
+                    hp: 60,
+                    attack: 10,
+                    realm: "初出茅庐"
+                },
+                victoryReward: () => {
+                    GameData.player.experience += 80;
+                    gainItem("野狼肉×2");
+                    GameData.player.flags["first_battle"] = true;
+                },
+                nextScene: "序章_战斗胜利"
+            },
+            
+            "序章_战斗胜利": {
+                title: "首战告捷",
+                description: "野狼哀嚎一声，夹着尾巴逃入了林中。",
+                dialogue: {
+                    name: "王铁匠（旁观）",
+                    text: "不错，小子，你有点功底。这野狼是山里下来的，常来镇上捣乱。以后遇到这种野兽，别怕，它们欺软怕硬。"
+                },
+                choices: [
+                    { text: "▶ \"多谢王叔指点。\"", jump: "序章_镇口偶遇" },
+                    { text: "▶ 去镇子里转转", jump: "序章_镇子街道" }
+                ]
+            },
+            
+            "序章_镇口偶遇": {
+                title: "镇口",
+                description: `
+你来到镇口，看见几个衣着光鲜的年轻人正在和镇长交谈。
+
+他们腰间佩剑，气质不凡——一看便是江湖人士。
+
+其中一人见到你，微微点头致意。
+                `,
+                dialogue: {
+                    name: "柳清风",
+                    text: "这位小兄弟，我们是六大门派联合招募的弟子，下山历练，途经此地。看你身手不错，是本地人？可有兴趣了解一下六大派？"
+                },
+                choices: [
+                    { text: "▶ \"六大派？是什么？\"", jump: "序章_六大派详情" },
+                    { text: "▶ \"我正在找我的父亲……\"", jump: "序章_寻父询问" },
+                    { text: "▶ \"谢谢，我还有事。\"", jump: "序章_返回镇上" }
+                ]
+            },
+            
+            "序章_六大派详情": {
+                title: "六大门派",
+                description: "柳清风微微一笑，开始介绍。",
+                dialogue: {
+                    name: "柳清风",
+                    text: "六大门派，分别是：\n• 少林寺——天下武学正宗，以刚猛著称\n• 武当派——道家武学，以柔克刚\n• 丐帮——天下第一大帮，弟子遍布天下\n• 逍遥派——神秘莫测，轻功独步天下\n• 日月神教——行事诡秘，实力深不可测\n• 明教——抗元义士，圣火不灭\n\n我们此行就是下山招收新弟子。若你有兴趣，我可为你引荐。"
+                },
+                setFlag: "know_six_sects",
+                choices: [
+                    { text: "▶ \"请问我该如何选择门派？\"", jump: "序章_门派选择引导" },
+                    { text: "▶ \"多谢，我先考虑一下。\"", jump: "序章_返回镇上" }
+                ]
+            },
+            
+            "序章_寻父询问": {
+                title: "寻父",
+                description: "柳清风眉头微皱。",
+                dialogue: {
+                    name: "柳清风",
+                    text: "你父亲？叫什么名字？江湖上每日都有新人涌现，你若能给我一些线索，我可以帮你打听打听。"
+                },
+                choices: [
+                    { text: "▶ \"我父亲叫……\" (隐瞒父亲名字)", jump: "序章_柳清风回应" },
+                    { text: "▶ \"暂时不方便说，多谢好意。\"", jump: "序章_返回镇上" }
+                ]
+            },
+            
+            "序章_柳清风回应": {
+                title: "柳清风的承诺",
+                description: "柳清风点点头。",
+                dialogue: {
+                    name: "柳清风",
+                    text: "这样吧，我记下了。等我们完成这趟招募任务，我会帮你打听。你先在镇上安心待着，若有消息，我会来找你。"
+                },
+                setFlag: "liuqin_f help",
+                choices: [
+                    { text: "▶ \"多谢柳兄！\"", jump: "序章_返回镇上" }
+                ]
+            },
+            
+            "序章_门派选择引导": {
+                title: "如何选择",
+                description: "柳清风耐心解释。",
+                dialogue: {
+                    name: "柳清风",
+                    text: "选择门派，最重要的是看你的性格和追求：\n• 少林寺适合追求刚猛武学之人\n• 武当派适合喜欢以柔克刚之道\n• 丐帮适合乐于结交天下英豪\n• 逍遥派适合追求自由洒脱\n• 日月神教……行事诡秘，非一般人能承受\n• 明教则是抗元义士聚集之地\n\n你若有想法，可以先四处游历，见识多了，自然知道该入哪门。"
+                },
+                choices: [
+                    { text: "▶ \"明白了，多谢指点。\"", jump: "序章_返回镇上" }
+                ]
+            },
+            
+            "序章_返回镇上": {
+                title: "青石镇",
+                description: `
+你回到镇中心，天色已渐渐暗了下来。
+
+远处传来一阵急促的马蹄声——
+
+几匹黑马飞驰而来，马上之人黑袍裹身，气势汹汹。
+镇上的人纷纷躲避。
+                `,
+                dialogue: {
+                    name: "柳清风",
+                    text: "来者不善，看装束像是魔教的人。小兄弟，你刚入门，不宜硬碰硬。先躲一躲，看看情况。"
+                },
+                choices: [
+                    { text: "▶ 躲到一旁观察", jump: "序章_魔教观察" },
+                    { text: "▶ 挺身而出，看看发生了什么", jump: "序章_魔教对峙" },
+                    { text: "▶ 趁机离开，去打听父亲的下落", jump: "序章_寻找父亲" }
+                ]
+            },
+            
+            "序章_魔教观察": {
+                title: "暗中观察",
+                description: `
+你躲在暗处，观察着那群黑衣人。
+
+为首之人勒马停在镇中心，沉声道：
+"这里就是青石镇？搜！"
+                `,
+                setFlag: "observed_mojiao",
+                choices: [
+                    { text: "▶ 继续观察", jump: "序章_魔教离去" },
+                    { text: "▶ 悄悄跟踪他们", jump: "序章_跟踪魔教" }
+                ]
+            },
+            
+            "序章_魔教离去": {
+                title: "魔教离去",
+                description: `
+黑衣人们在镇上搜了一圈，似乎没找到想要的东西，便策马离去。
+
+临走时，为首之人冷冷道：
+"告诉你们镇长，三日后，再来拜访。"
+
+马蹄声渐远，镇上的人才敢走出来。
+                `,
+                setFlag: "mojiao_visits",
+                choices: [
+                    { text: "▶ 去打听他们是来做什么的", jump: "序章_镇民谈话" },
+                    { text: "▶ 回想今日发生的事", jump: "序章_结束" }
+                ]
+            },
+            
+            "序章_镇民谈话": {
+                title: "镇民的议论",
+                description: "镇民们三三两两地议论着。",
+                dialogue: {
+                    name: "镇民甲",
+                    text: "魔教的人怎么来咱们这小镇子了？"
+                },
+                dialogue2: {
+                    name: "镇民乙",
+                    text: "听说是在找什么人……最近江湖上不太平啊。"
+                },
+                choices: [
+                    { text: "▶ 回想今日发生的事", jump: "序章_结束" }
+                ]
+            },
+            
+            "序章_魔教对峙": {
+                title: "挺身而出",
+                description: `
+你站了出来，挡在路中间。
+
+为首的黑衣人勒住马，审视着你：
+"哦？有胆量。你是这镇上的人？"
+                `,
+                choices: [
+                    { text: "▶ \"是又如何？\"", jump: "序章_魔教对话" },
+                    { text: "▶ \"我只是路过的。\"", jump: "序章_魔教离去" }
+                ]
+            },
+            
+            "序章_魔教对话": {
+                title: "魔教之人",
+                description: "黑衣人打量着你，忽然露出一丝玩味的笑。",
+                dialogue: {
+                    name: "黑衣人首领",
+                    text: "有点意思。在这穷乡僻壤，竟有这样的年轻人。我问你——你可认识一个姓'林'的人？"
+                },
+                setFlag: "mojiao_asks_lin",
+                choices: [
+                    { text: "▶ \"姓林的？抱歉，没听说过。\"", jump: "序章_魔教离去" },
+                    { text: "▶ \"你找他做什么？\"", jump: "序章_魔教威胁" }
+                ]
+            },
+            
+            "序章_魔教威胁": {
+                title: "魔教威胁",
+                description: "黑衣人眼神一冷。",
+                dialogue: {
+                    name: "黑衣人首领",
+                    text: "哼，小子，我劝你别多管闲事。这姓林的人，欠了我们一笔账，早晚要还。你若知道他下落，最好告诉我们。否则——"
+                },
+                setFlag: "mojiao_hostile",
+                choices: [
+                    { text: "▶ \"我不知道你说的是谁。\"", jump: "序章_魔教离去" },
+                    { text: "▶ \"（沉默）\"", jump: "序章_魔教离去" }
+                ]
+            },
+            
+            "序章_跟踪魔教": {
+                title: "暗中跟踪",
+                description: "你悄悄跟随着黑衣人，来到镇外的一座破庙前。",
+                setFlag: "followed_mojiao",
+                choices: [
+                    { text: "▶ 继续靠近偷听", jump: "序章_偷听对话" },
+                    { text: "▶ 觉得危险，先回镇上", jump: "序章_返回镇上" }
+                ]
+            },
+            
+            "序章_偷听对话": {
+                title: "偷听",
+                description: "你贴在破庙墙外，隐约听到里面传来说话声。",
+                dialogue: {
+                    name: "黑衣人（隐约）",
+                    text: "……林的事……拖了这么久……上面……天芒刃……"
+                },
+                setFlag: "heard_secret",
+                choices: [
+                    { text: "▶ 再靠近些偷听", jump: "序章_被发现" },
+                    { text: "▶ 听到"天芒刃"三字，决定先记下", jump: "序章_返回镇上" }
+                ]
+            },
+            
+            "序章_被发现": {
+                title: "暴露",
+                description: "你靠得太近，不小心踩到了一根枯枝。",
+                dialogue: {
+                    name: "黑衣人",
+                    text: "谁？！"
+                },
+                choices: [
+                    { text: "▶ 拔腿就跑", jump: "序章_逃跑" },
+                    { text: "▶ 躲起来", jump: "序章_躲藏" }
+                ]
+            },
+            
+            "序章_逃跑": {
+                title: "逃跑",
+                description: "你转身就跑，黑衣人在后面紧追不舍。",
+                choices: [
+                    { text: "▶ 拼命跑", jump: "序章_逃脱成功" },
+                    { text: "▶ 边跑边回击", jump: "序章_被追上" }
+                ]
+            },
+            
+            "序章_逃脱成功": {
+                title: "成功逃脱",
+                description: "你拼命奔跑，终于甩开了追兵。回到镇上，你已是气喘吁吁。",
+                choices: [
+                    { text: "▶ 先休息一下", jump: "序章_结束" }
+                ]
+            },
+            
+            "序章_被追上": {
+                title: "被追上",
+                description: "你跑不过黑衣人，被追上了。",
+                battle: {
+                    name: "魔教教徒",
+                    hp: 50,
+                    attack: 12,
+                    realm: "略有小成"
+                },
+                victoryReward: () => {
+                    gainItem("魔教腰牌");
+                    GameData.player.experience += 100;
+                },
+                nextScene: "序章_逃脱后"
+            },
+            
+            "序章_躲藏": {
+                title: "躲藏",
+                description: "你躲在一堆杂物后面，大气不敢出。黑衣人搜索了一圈，没发现你。",
+                choices: [
+                    { text: "▶ 等他们离开", jump: "序章_魔教离去" }
+                ]
+            },
+            
+            "序章_寻找父亲": {
+                title: "寻找父亲",
+                description: "你趁着魔教的人吸引注意力，悄悄离开了镇子。",
+                dialogue: {
+                    name: "柳清风",
+                    text: "（远远地）小兄弟，你去哪里？"
+                },
+                setFlag: "left_town",
+                choices: [
+                    { text: "▶ 去县城打听消息", jump: "序章_县城" },
+                    { text: "▶ 回到镇上", jump: "序章_返回镇上" }
+                ]
+            },
+            
+            "序章_县城": {
+                title: "县城",
+                description: "你来到县城，这里比青石镇热闹得多，人来人往。",
+                choices: [
+                    { text: "▶ 去茶馆打听消息", jump: "序章_县城茶馆" },
+                    { text: "▶ 去镖局问问", jump: "序章_镖局" },
+                    { text: "▶ 先回青石镇", jump: "序章_返回镇上" }
+                ]
+            },
+            
+            "序章_县城茶馆": {
+                title: "县城茶馆",
+                description: "茶馆里人声鼎沸，各种消息满天飞。",
+                dialogue: {
+                    name: "江湖客甲",
+                    text: "听说了吗？天芒刃在什么地方出现了！"
+                },
+                dialogue2: {
+                    name: "江湖客乙",
+                    text: "各大门派都在抢，我们这种小人物，还是别掺和了。"
+                },
+                setFlag: "heard_county_news",
+                choices: [
+                    { text: "▶ 继续打听", jump: "序章_结束" },
+                    { text: "▶ 决定先回青石镇", jump: "序章_返回镇上" }
+                ]
+            },
+            
+            "序章_镖局": {
+                title: "镖局",
+                description: "你来到振威镖局，镖师们进进出出，好不忙碌。",
+                choices: [
+                    { text: "▶ 上前询问", jump: "序章_镖局对话" },
+                    { text: "▶ 先离开", jump: "序章_县城" }
+                ]
+            },
+            
+            "序章_镖局对话": {
+                title: "镖局的建议",
+                description: "一位年长镖师接待了你。",
+                dialogue: {
+                    name: "老镖师",
+                    text: "你想找你父亲？江湖这么大，不好找啊。不过你可以去各个门派的弟子招募处问问，他们消息灵通。或者去江南武林盟，那里有个寻人榜，兴许有用。"
+                },
+                setFlag: "know_search_method",
+                choices: [
+                    { text: "▶ \"多谢指点。\"", jump: "序章_结束" }
+                ]
+            },
+            
+            "序章_结束": {
+                title: "序章终",
+                description: `
+夜色渐深，你回到青石镇。
+
+这一天发生了太多事——父亲的离去、六大门派的招募、魔教的到来……
+
+还有那神秘的玄天功、老槐树下的大战、父亲留下的玉佩……
+
+一切都指向同一个问题：
+<strong>父亲，你到底去了哪里？</strong>
+
+但现在，你知道了一件事——
+
+<strong>是时候踏入江湖了。</strong>
+                `,
+                choices: [
+                    { text: "▶ 前往六大门派，踏上江湖之路", jump: "第一章_门派选择" }
+                ]
+            }
+        };
+        
+        // ========== 第一章场景（待续） ==========
+        Scenes["第一章_门派选择"] = {
+            title: "第一章·拜入师门",
+            description: `
+六大派招募弟子的马车已经离开青石镇。
+
+你站在镇口，望着马车远去的方向，心中已有了决定。
+
+下一站——六大派！
+            `,
+            choices: [
+                { text: "▶ 少林寺", jump: "第一章_少林" },
+                { text: "▶ 武当派", jump: "第一章_武当" },
+                { text: "▶ 丐帮", jump: "第一章_丐帮" },
+                { text: "▶ 逍遥派", jump: "第一章_逍遥" },
+                { text: "▶ 日月神教", jump: "第一章_日月" },
+                { text: "▶ 明教", jump: "第一章_明教" }
+            ]
+        };
+        
+        // ========== 初始化 ==========
+        window.onload = function() {
+            console.log("江湖梦华录 已加载");
+        };
+    </script>
+</body>
+</html>
